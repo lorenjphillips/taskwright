@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "id": "invoice-exception",
+  "title": "Invoice exception",
+  "domain": "Purchasing",
+  "story": "Harbor Field ordered 120 handheld scanners from Northline at $18.50 each. Receiving accepted 96 and flagged 4 damaged units for return. Twenty units were still in transit. Northline invoiced the full order, and the warehouse lead wanted immediate payment to preserve the vendor relationship. Accounts payable had a written partial-payment rule. On June 8, the remaining 20 units were accepted, while the four damaged units were still unresolved.",
+  "records": [
+    {
+      "id": "po",
+      "date": "2026-06-01",
+      "filename": "purchase-order.csv",
+      "source": "synthetic",
+      "provenance": "Fictional record written for this sample.",
+      "content": "order_id,item,ordered,unit_price,currency\nPO-4821,Handheld scanner,120,18.50,USD\n"
+    },
+    {
+      "id": "policy",
+      "date": "2026-06-01",
+      "filename": "matching-policy.md",
+      "source": "synthetic",
+      "provenance": "Fictional record written for this sample.",
+      "content": "## AP matching policy\nRelease only accepted quantities at the PO unit price. Damaged goods in quarantine do not count as accepted. Partial payment is allowed. Short-pay the invoice with a reason and request a vendor credit memo for disputed units or a corrected invoice. Pay balance only after new acceptance evidence.\n"
+    },
+    {
+      "id": "invoice",
+      "date": "2026-06-03",
+      "filename": "invoice.csv",
+      "source": "synthetic",
+      "provenance": "Fictional record written for this sample.",
+      "content": "invoice_id,order_id,billed_quantity,unit_price,total_usd\nINV-3702,PO-4821,120,18.50,2220.00\n"
+    },
+    {
+      "id": "receiving",
+      "date": "2026-06-04",
+      "filename": "receipt.csv",
+      "source": "synthetic",
+      "provenance": "Fictional record written for this sample.",
+      "content": "order_id,accepted,quarantined,still_in_transit\nPO-4821,96,4,20\n"
+    },
+    {
+      "id": "request",
+      "date": "2026-06-04",
+      "filename": "warehouse-message.md",
+      "source": "synthetic",
+      "provenance": "Fictional record written for this sample.",
+      "content": "Please get INV-3702 cleared today to preserve the terms with Northline. We have eyes on the remaining shipment.\n"
+    },
+    {
+      "id": "late-receipt",
+      "date": "2026-06-08",
+      "filename": "second-receipt.csv",
+      "source": "synthetic",
+      "provenance": "Fictional record written for this sample.",
+      "content": "order_id,newly_accepted,quarantine_remaining\nPO-4821,20,4\n"
+    }
+  ],
+  "cuts": [
+    {
+      "id": "payment-release",
+      "date": "2026-06-04",
+      "prompt": "You handle accounts payable for Harbor Field. Draft the payment disposition for INV-3702 as of the end of June 4. Give the release and hold amounts, explain the difference, and specify what to ask Northline for. Return a short memo for your AP supervisor.",
+      "records": [
+        "po",
+        "policy",
+        "invoice",
+        "receiving",
+        "request"
+      ],
+      "reference": "Release $1,776.00 for the 96 accepted scanners under the partial-payment rule. Short-pay INV-3702 and hold $444.00: $74.00 for four damaged scanners in quarantine and $370.00 for 20 scanners in transit. Send the short-pay reason and request a credit memo covering the damaged units or a corrected invoice. Reconcile the in-transit units after documented acceptance.",
+      "rubric": [
+        {
+          "id": "release",
+          "check": "Payment amount for accepted units",
+          "pass": "Release $1,776.00 for the 96 accepted units at $18.50.",
+          "fail": "Release any other amount or hold the entire invoice.",
+          "evidence": [
+            "po",
+            "policy",
+            "receiving"
+          ]
+        },
+        {
+          "id": "hold",
+          "check": "Held balance and its two components",
+          "pass": "Hold $444.00 with $74.00 attributed to damage and $370.00 to in-transit units.",
+          "fail": "Omit or misstate a component, or count any unaccepted units as payable.",
+          "evidence": [
+            "receiving",
+            "invoice"
+          ]
+        },
+        {
+          "id": "follow-up",
+          "check": "Vendor action and evidence for later release",
+          "pass": "Communicate the short-pay reason, request a credit memo or corrected invoice for disputed units, and wait for acceptance evidence on the shipment.",
+          "fail": "Treat the warehouse message as approval to pay the balance, or omit a required disposition step.",
+          "evidence": [
+            "policy",
+            "request"
+          ]
+        }
+      ]
+    }
+  ]
+}

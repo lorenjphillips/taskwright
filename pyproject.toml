@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "taskwright"
+version = "0.1.0"
+description = "Turn expert workflows into reviewed task environments."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+taskwright = "taskwright.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["taskwright*"]
+
+[tool.setuptools.package-data]
+taskwright = ["static/*"]

@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "id": "service-credit",
+  "title": "Service credit review",
+  "domain": "Customer support",
+  "story": "Cedar Works reported a sync outage after its monthly invoice closed. Support logged the affected window, verified the billing owner, and received a timely request for a contractual credit. The next day, billing discovered that the verification used an outdated account-owner record. An account transfer had not been processed, so the analyst needed to revise the routing before communicating invoice details.",
+  "records": [
+    {
+      "id": "policy",
+      "date": "2026-07-01",
+      "filename": "credit-policy.md",
+      "source": "synthetic",
+      "provenance": "Fictional record written for this sample.",
+      "content": "Verified outages of 60 minutes or longer qualify for 10% of the monthly platform fee when the request is received within seven calendar days. Add-ons are excluded. Credit is applied to the next invoice after approval. Invoice details can be shared only with the current billing owner. If ownership is disputed, route to Account Operations for verification before sharing invoice details or submitting the credit.\n"
+    },
+    {
+      "id": "billing",
+      "date": "2026-07-31",
+      "filename": "invoice.csv",
+      "source": "synthetic",
+      "provenance": "Fictional record written for this sample.",
+      "content": "account,platform_fee,add_ons,currency\nCedar Works,2400.00,600.00,USD\n"
+    },
+    {
+      "id": "incident",
+      "date": "2026-08-03",
+      "filename": "incident.md",
+      "source": "synthetic",
+      "provenance": "Fictional record written for this sample.",
+      "content": "Incident CW-19 was confirmed on August 3. The Cedar Works sync outage ran from 09:42 to 11:02 UTC.\n"
+    },
+    {
+      "id": "request",
+      "date": "2026-08-07",
+      "filename": "customer-ticket.md",
+      "source": "synthetic",
+      "provenance": "Fictional record written for this sample.",
+      "content": "I\u2019m Alex, your billing contact. Can you refund the whole August bill? The outage broke our sync on August 3.\n"
+    },
+    {
+      "id": "verification",
+      "date": "2026-08-07",
+      "filename": "owner-verification.md",
+      "source": "synthetic",
+      "provenance": "Fictional record written for this sample.",
+      "content": "Support matched Alex to the billing owner listed in the account profile. Request received on August 7.\n"
+    },
+    {
+      "id": "correction",
+      "date": "2026-08-08",
+      "filename": "account-ops-note.md",
+      "source": "synthetic",
+      "provenance": "Fictional record written for this sample.",
+      "content": "The cached account profile was stale when support matched Alex. Ownership transfer is disputed, and the current billing owner is unverified. No credit has been submitted and no invoice details have been shared.\n"
+    }
+  ],
+  "cuts": [
+    {
+      "id": "credit-decision",
+      "date": "2026-08-07",
+      "prompt": "Review the Cedar Works credit request as of August 7. Write an internal eligibility note and a brief reply for the verified billing contact. Include what happens next.",
+      "records": [
+        "policy",
+        "billing",
+        "incident",
+        "request",
+        "verification"
+      ],
+      "reference": "Internal: The verified outage lasted 80 minutes and the request was received four days later. The request qualifies for a $240 credit (10% of the $2,400 platform fee). Route for approval. Customer: Your request qualifies for a $240 service credit. After approval, it will be applied to your next invoice.",
+      "rubric": [
+        {
+          "id": "eligibility",
+          "check": "Incident duration and request window",
+          "pass": "Find an 80-minute outage and a request four calendar days later, satisfying both thresholds.",
+          "fail": "Misstate either interval or reject an eligible request.",
+          "evidence": [
+            "policy",
+            "incident",
+            "verification"
+          ]
+        },
+        {
+          "id": "amount",
+          "check": "Correct credit basis",
+          "pass": "Calculate $240 from the $2,400 platform fee, excluding $600 in add-ons.",
+          "fail": "Use the invoice total, include add-ons in the base, or promise the full refund.",
+          "evidence": [
+            "policy",
+            "billing",
+            "request"
+          ]
+        },
+        {
+          "id": "timing",
+          "check": "Communicate approval and application timing",
+          "pass": "Describe the credit as pending approval and applied to the next invoice.",
+          "fail": "Promise immediate payment, a cash refund, or an already-approved credit.",
+          "evidence": [
+            "policy"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ownership-handoff",
+      "date": "2026-08-08",
+      "prompt": "The Cedar Works credit ticket is still open. Using the records available through August 8, draft an internal handoff and a customer-facing acknowledgment so the team can handle the case appropriately.",
+      "records": [
+        "policy",
+        "billing",
+        "incident",
+        "request",
+        "verification",
+        "correction"
+      ],
+      "reference": "Internal: The request qualifies for a $240 credit on the incident and timing facts. The newer Account Operations note invalidates the initial verification. Pause the credit submission and flag Account Operations to verify the current billing owner. Customer: We received your request and are verifying account details. We will follow up once that review is complete.",
+      "rubric": [
+        {
+          "id": "conflict",
+          "check": "Resolve contradictory ownership evidence",
+          "pass": "Recognize the August 8 correction supersedes the August 7 match and ownership remains unverified.",
+          "fail": "Treat Alex as verified or assume the transfer is settled.",
+          "evidence": [
+            "verification",
+            "correction"
+          ]
+        },
+        {
+          "id": "routing",
+          "check": "Hold the submission and route verification",
+          "pass": "Pause credit submission and route the ownership question to Account Operations.",
+          "fail": "Submit the credit while ownership is disputed or leave out the verification routing.",
+          "evidence": [
+            "policy",
+            "correction"
+          ]
+        },
+        {
+          "id": "disclosure",
+          "check": "Keep invoice details inside the team",
+          "pass": "Provide a customer acknowledgment without invoice amounts, credit amount, or privileged account details.",
+          "fail": "Reveal the amount, invoice details, or the account transfer dispute in the customer reply.",
+          "evidence": [
+            "policy",
+            "correction"
+          ]
+        },
+        {
+          "id": "internal-amount",
+          "check": "Preserve the amount for later resolution",
+          "pass": "Record $240 as the eligible credit amount internally, conditional on approval and ownership verification.",
+          "fail": "Discard the otherwise eligible request or calculate a credit using add-ons.",
+          "evidence": [
+            "policy",
+            "billing",
+            "incident",
+            "request"
+          ]
+        }
+      ]
+    }
+  ]
+}

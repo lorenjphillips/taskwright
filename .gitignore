@@ -1,0 +1,9 @@
+/cases/
+/out/
+/dist/
+/build/
+*.egg-info/
+__pycache__/
+.venv/
+.env
+.DS_Store
